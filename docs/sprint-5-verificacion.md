@@ -39,4 +39,4 @@ php artisan reports:maintenance 2026-11-16 2026-11-29
 
 La prueba de confirmación crea una reserva desde su ruta web, la confirma como personal, comprueba el registro de cola y ejecuta el worker de SQLite. El transporte `array` captura el correo para comprobar el destinatario, el asunto y el precio histórico. También hay pruebas de reversión de transacciones, duplicados, reintentos, los otros cuatro correos, el justificante y el acceso a la agenda.
 
-Para repetirlo manualmente en el entorno local, procesa los trabajos con `php artisan queue:work database --stop-when-empty` y usa `MAIL_MAILER=log` para registrar los correos de prueba en `storage/logs/laravel.log`. El planificador local se puede ejecutar con `php artisan schedule:work`.
+La revisión docente posterior añade la demostración de agotamiento y recuperación. La [guía de operación de la cola](operacion-colas.md) explica el arranque, la consulta de fallos y los dos procedimientos probados.

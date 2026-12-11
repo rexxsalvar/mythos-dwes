@@ -89,7 +89,7 @@ Las tablas opcionales no cambian su prioridad: disponer del esquema de `reviews`
 - `Incident N:N Reservation` guarda detección y revisión individual. `availability_blocks` conserva cada motivo de bloqueo de forma independiente; resolver uno no obliga a liberar los demás.
 - `Reservation 1:N PaymentTransaction` separa el importe reservado de cobros y devoluciones. Una devolución referencia un cobro previo; no puede superar su saldo ni cambiar moneda o destinatario económico. El registro es manual; no hay pasarela de pago.
 - `GiftVoucher 1:0..1 GiftVoucherRedemption` impide el doble canje desde la clave única. Solo se conserva el hash del código. La valoración es única por reserva completada y solo de su titular.
-- `NotificationDelivery.idempotency_key` permite evitar envíos duplicados en S7. `GeneratedDocument` conserva propietario, filtros, idioma y localización privada del archivo que se genere en S8.
+- `NotificationDelivery.idempotency_key` evita volver a encolar la misma operación desde S5. `GeneratedDocument` conserva propietario, filtros, idioma y la ruta privada de los documentos generados a partir de S6.
 
 ## Claves, restricciones e índices
 

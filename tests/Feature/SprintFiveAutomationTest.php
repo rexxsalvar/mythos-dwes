@@ -12,6 +12,7 @@ use App\Models\NotificationDelivery;
 use App\Models\Rate;
 use App\Models\Reservation;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Database\Seeders\AccessRolesSeeder;
 use Illuminate\Mail\Events\MessageSending;
@@ -151,6 +152,56 @@ test('a failed attempt remains retryable and the worker records the successful r
         ->and(sprintFiveMessages())->toHaveCount(1);
 });
 
+test('an exhausted email job is listed as failed and an explicit retry sends it only once', function () {
+    $reservation = Reservation::factory()->create(['status' => 'confirmed', 'confirmed_at' => now()]);
+    $fail = true;
+    Event::listen(MessageSending::class, function () use (&$fail) {
+        if ($fail) {
+            throw new RuntimeException('Simulated mail transport outage');
+        }
+    });
+    ReservationConfirmed::dispatch($reservation->id);
+
+    foreach ([1, 2, 3] as $attempt) {
+        runSprintFiveJobs();
+        expect(NotificationDelivery::sole()->attempts)->toBe($attempt);
+        $this->assertDatabaseCount('failed_jobs', $attempt === 3 ? 1 : 0);
+        $this->travel(31)->seconds();
+    }
+
+    $delivery = NotificationDelivery::sole();
+    expect($delivery->status)->toBe('failed')
+        ->and($delivery->last_error)->not->toBeNull()
+        ->and($delivery->sent_at)->toBeNull()
+        ->and(sprintFiveMessages())->toBeEmpty();
+    $this->assertDatabaseCount('jobs', 0);
+
+    $failed = DB::table('failed_jobs')->sole();
+    expect($failed->connection)->toBe('database')->and($failed->queue)->toBe('default');
+    $this->artisan('queue:failed')->expectsOutputToContain($failed->uuid)->assertSuccessful();
+
+    $fail = false;
+    $this->artisan('queue:retry', ['id' => [$failed->uuid]])->assertSuccessful();
+    $this->assertDatabaseCount('jobs', 1);
+    runSprintFiveJobs();
+
+    $delivery->refresh();
+    expect($delivery->status)->toBe('sent')
+        ->and($delivery->attempts)->toBe(4)
+        ->and($delivery->sent_at)->not->toBeNull()
+        ->and($delivery->last_error)->toBeNull()
+        ->and(sprintFiveMessages())->toHaveCount(1);
+    $this->assertDatabaseCount('failed_jobs', 0);
+    $this->assertDatabaseCount('jobs', 0);
+
+    ReservationConfirmed::dispatch($reservation->id);
+    SendCustomerEmail::dispatch($delivery->id);
+    runSprintFiveJobs();
+    expect(NotificationDelivery::count())->toBe(1)
+        ->and($delivery->fresh()->attempts)->toBe(4)
+        ->and(sprintFiveMessages())->toHaveCount(1);
+});
+
 test('a critical incident marks affected bookings and queues a notice for the assigned technician', function () {
     $session = sprintFiveSession('2026-11-22 12:00:00');
     $reservation = Reservation::factory()->for($session)->create(['status' => 'confirmed', 'confirmed_at' => now()]);
@@ -222,6 +273,47 @@ test('the receipt queues an authorised snapshot and generates an idempotent PDF'
         ->and($document->status)->toBe('ready');
     Storage::disk('local')->assertExists($document->path);
     $this->get(route('cliente.reservas.show', $reservation))->assertOk()->assertSee('Descargar justificante PDF');
+});
+
+test('an exhausted receipt job can be requested again without replacing its snapshot', function () {
+    Storage::fake('local');
+    $renderer = Pdf::getFacadeRoot();
+    Pdf::shouldReceive('loadView')->with('pdf.reservation-receipt', Mockery::type('array'))->times(3)
+        ->andThrow(new RuntimeException('Simulated PDF rendering outage'));
+
+    $owner = User::factory()->create()->assignRole('cliente');
+    $reservation = Reservation::factory()->for($owner)->create(['status' => 'confirmed', 'confirmed_at' => now()]);
+    $request = route('cliente.reservas.receipt', $reservation);
+    $this->actingAs($owner)->post($request)->assertRedirect();
+    foreach ([1, 2, 3] as $attempt) {
+        runSprintFiveJobs();
+        $this->assertDatabaseCount('failed_jobs', $attempt === 3 ? 1 : 0);
+        $this->travel(31)->seconds();
+    }
+
+    $document = GeneratedDocument::sole();
+    $snapshot = $document->parameters;
+    expect($document->status)->toBe('failed')->and($document->path)->toBeNull();
+    $this->assertDatabaseCount('jobs', 0);
+    $this->get(route('cliente.reservas.show', $reservation))->assertOk()->assertSee('Volver a solicitar justificante');
+    $this->get(route('cliente.reservas.receipt.download', $reservation))->assertNotFound();
+
+    Pdf::swap($renderer);
+    $this->post($request)->assertRedirect();
+    $this->post($request)->assertRedirect();
+    $this->assertDatabaseCount('jobs', 1);
+    runSprintFiveJobs();
+
+    $document->refresh();
+    expect($document->status)->toBe('ready')
+        ->and($document->parameters['prepared_at'])->toBe($snapshot['prepared_at'])
+        ->and($document->parameters['total_cents'])->toBe($snapshot['total_cents'])
+        ->and($document->last_error)->toBeNull();
+    Storage::disk('local')->assertExists($document->path);
+    $this->get(route('cliente.reservas.receipt.download', $reservation))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $this->assertDatabaseCount('generated_documents', 1);
+    $this->assertDatabaseCount('jobs', 0);
+    $this->assertDatabaseCount('failed_jobs', 1);
 });
 
 test('the maintenance command filters calendar dates, rooms and independent action dates', function () {

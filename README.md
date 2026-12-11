@@ -22,6 +22,7 @@ El sprint 1 recoge la propuesta y las correcciones del profesor. El sprint 2 inc
 | Autorización, scopes, agenda y reservas | [Evidencia del sprint 4](docs/sprint-4-verificacion.md) |
 | Lista completa exigida para el sprint 4 | [Enunciado del sprint 4](docs/sprint-4-enunciado.md) |
 | Automatización, colas, correos y agenda Livewire | [Evidencia del sprint 5](docs/sprint-5-verificacion.md) |
+| Worker, planificador y recuperación de trabajos fallidos | [Operación de la cola](docs/operacion-colas.md) |
 | CRUD Livewire, preparación, PDF e interfaz ES/EN | [Evidencia del sprint 6](docs/sprint-6-verificacion.md) |
 | Modelo completo y diagramas E-R por áreas | [Modelo de datos](docs/modelo-datos.md) |
 | Todas las columnas, claves e índices | [Diccionario](docs/diccionario-datos.md) |
@@ -38,14 +39,14 @@ El enunciado de S3 exige y aplica los cinco roles: cliente, recepción, game mas
 
 ## Estado y trabajo pendiente
 
-- Propuesta, backlog y calendario revisados por las correcciones de S1 y el enunciado de S3. Todavía no se ha recibido corrección docente de S2.
+- El backlog recoge nueve sprints y cinco PDF tras la revisión docente de S4. La revisión de S5 añade la comprobación de recuperación de trabajos fallidos.
 - Evidencia histórica de HU-01 conservada en S3. En S4 se amplían validación y componentes a catálogo, salas, agenda y reservas; las comprobaciones actuales se detallan en su evidencia.
 - Corrección docente de S3 recibida el 16/11: superada técnicamente y sin bloqueos del núcleo, pendiente de explicar una decisión de acceso y una validación en defensa. La valoración se refiere a las 76 pruebas y 348 comprobaciones del ZIP de S3.
-- Verificación local de S4: 137 pruebas y 646 assertions, formato PHP correcto y recursos compilados. La ficha bilingüe sigue vinculada a HU-13; el resto de funciones posteriores mantiene su calendario.
+- Verificación local de S4 con 137 pruebas y 646 comprobaciones, formato PHP correcto y recursos compilados.
 - Verificación local de S5 con 147 pruebas y 747 comprobaciones. La prueba de confirmación ejecuta el worker de SQLite y comprueba el destinatario, el asunto y el precio del correo.
 - Impactos de datos pendientes: minutos de intervención de mantenimiento y tipos de documento diario/mantenimiento; se implementarán antes de sus funciones.
 - Repositorio público: [rexxsalvar/mythos-dwes](https://github.com/rexxsalvar/mythos-dwes), rama `main`.
 - Tablero público vinculado al repositorio: [Mythos - Proyecto DWES](https://github.com/users/rexxsalvar/projects/1).
 - Vista de tabla: [Product Backlog](https://github.com/users/rexxsalvar/projects/1/views/2), con campos Prioridad y Sprint previsto.
-- T-01 a T-06 completadas. T-07 se amplía el 18/10/2026 para cerrar el modelo previsto para todo el producto. Las tablas de valoraciones y bonos no dan por completadas HU-14/HU-15; el resto del desarrollo permanece planificado.
-- Entrega oficial: **12/02/2027**. La subida a la plataforma docente y la defensa corresponden al alumno.
+- T-01 a T-07 están completadas. El [backlog](docs/backlog.md) recoge los incrementos y las ampliaciones pendientes.
+- Semana de consolidación del **8 al 14 de febrero de 2027**. El plazo concreto de entrega se consulta en el aula.
