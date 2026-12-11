@@ -1,6 +1,6 @@
 # Calendario de sprints
 
-Fechas oficiales del profesor. Se conservan los diez sprints y la semana final, con las [correcciones de S1](revision-sprint-1.md). Los resultados posteriores a S4 son objetivos; la implementación local del 13/11 se detalla en la [evidencia S4](sprint-4-verificacion.md), conservando la evidencia histórica de S1, S2 y S3.
+Plan interno de Mythos a partir de las [correcciones de S1](revision-sprint-1.md), con las evidencias de [S4](sprint-4-verificacion.md), [S5](sprint-5-verificacion.md) y [S6](sprint-6-verificacion.md). Las filas de S5 y S6 siguen el [calendario publicado en el aula](https://aulavirtual.iescierva.net/mod/page/view.php?id=28709). Las filas a partir de S7 recogen la planificación interna anterior.
 
 | Sprint | Fechas | Resultado y criterio de aceptación | Elementos |
 |---|---|---|---|
@@ -8,8 +8,8 @@ Fechas oficiales del profesor. Se conservan los diez sprints y la semana final, 
 | 2 | 05/10/2026 - 18/10/2026 | E-R, modelos, relaciones 1:N/N:N, pivote con datos propios, migraciones, factories, seeders y reconstrucción. Evidencia publicada; corrección docente aún no recibida. | T-07 |
 | 3 | 19/10/2026 - 01/11/2026 | Implementado el 26/10: acceso web, cinco roles, rutas, ReservationPolicy y GameSessionPolicy de consulta, FormRequest, cinco componentes y pruebas. Flujo validado de perfil y consultas propias/asignadas. | HU-01 |
 | 4 | 02/11/2026 - 15/11/2026 | Enunciado completo implementado el 13/11: cinco policies probadas, siete scopes con cuatro consultas complejas, cuatro comandos con invocación desde administración, servicios reutilizables y validación/componentes. Caducidad, preparación, cancelación, histórico y concurrencia verificados. | HU-02 a HU-05, T-08; parte de T-09 |
-| 5 | 16/11/2026 - 29/11/2026 | Incorporar siete clases Livewire reutilizando las policies, scopes y servicios de S4; completar el quinto CRUD de incidencias, equipos, preparación y resultados. Añadir minutos de intervención mediante migración que preserve datos. | HU-06 a HU-09 |
-| 6 | 30/11/2026 - 13/12/2026 | API de User, Experience, Room, GameSession, Reservation, Rate e Incident: cinco CRUD; User/Reservation/Incident autenticados; escrituras de experiencias y salas protegidas; contrato y ejemplos. | HU-10 |
+| 5 | 16/11/2026 - 29/11/2026 | Siete comandos acumulados, cinco pares evento-listener, cinco jobs con tres en cola y cinco correos. AgendaBrowser como primera clase Livewire de consulta y pruebas de flujo web, cola y correo. | HU-06, HU-11 y T-09 |
+| 6 | 30/11/2026 - 13/12/2026 | Tres clases Livewire nuevas, dos CRUD completos, justificante e informe mensual PDF, primer recorrido ES/EN y auditoría de formularios y pruebas. | HU-06, HU-08, HU-12 y HU-13 |
 | 7 | 14/12/2026 - 27/12/2026 | Completar los tres comandos restantes del inventario de siete y reutilizar los cuatro de S4. Cinco pares evento-listener, cinco jobs con tres en cola y cinco correos; uno de resultado. Los informes en PDF se completan en S8. | HU-11, T-09 |
 | 8 | 28/12/2026 - 10/01/2027 | Tres PDF complejos (mensual, diario y mantenimiento), justificante simple e interfaz ES/EN obligatoria. Filtros/agregados verificables, autorización y tipos de documento adaptados. | HU-12, HU-13 |
 | 9 | 11/01/2027 - 24/01/2027 | Pest con informe que acredite cobertura mínima del 85 % del código propio; permisos, concurrencia, precio histórico, automatizaciones e informes. Diploma/valoración solo tras los mínimos y si hay capacidad. | T-10; HU-14 opcional |

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Experience;
 use App\Models\GameSession;
 use App\Models\Incident;
+use App\Models\Location;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\User;
@@ -22,11 +24,13 @@ class DashboardController extends Controller
     {
         return view('administration.index', [
             'counts' => [
-                'Usuarios' => User::count(), 'Reservas' => Reservation::count(),
-                'Sesiones' => GameSession::count(), 'Incidencias' => Incident::count(),
+                'users' => User::count(), 'reservations' => Reservation::count(),
+                'sessions' => GameSession::count(), 'incidents' => Incident::count(),
             ],
             'roles' => Role::withCount('users')->orderBy('name')->get(),
             'rooms' => Room::orderBy('name')->get(['id', 'name']),
+            'experiences' => Experience::orderBy('name')->get(['id', 'name']),
+            'locations' => Location::orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

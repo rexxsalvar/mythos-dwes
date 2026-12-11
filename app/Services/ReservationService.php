@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Events\ReservationCancelled;
+use App\Events\ReservationConfirmed;
 use App\Models\BookingPolicyVersion;
 use App\Models\GameSession;
 use App\Models\Rate;
@@ -92,7 +94,10 @@ class ReservationService
 
             $this->ensureAvailable($reservation->gameSession, $reservation->players, $now, $reservation->id);
 
-            return $this->transition($reservation, 'confirmed', $now, $actor, ['confirmed_at' => $now]);
+            $this->transition($reservation, 'confirmed', $now, $actor, ['confirmed_at' => $now]);
+            ReservationConfirmed::dispatch($reservation->id);
+
+            return $reservation;
         });
 
         if ($result->status === 'expired') {
@@ -151,11 +156,14 @@ class ReservationService
                 throw ValidationException::withMessages(['reservation' => 'La reserva no tiene un plazo de cancelación vigente.']);
             }
 
-            return $this->transition($reservation, 'cancelled', $now, $actor, [
+            $this->transition($reservation, 'cancelled', $now, $actor, [
                 'cancelled_at' => $now,
                 'cancelled_by' => $actor->id,
                 'cancellation_reason' => $reason,
             ]);
+            ReservationCancelled::dispatch($reservation->id);
+
+            return $reservation;
         });
     }
 

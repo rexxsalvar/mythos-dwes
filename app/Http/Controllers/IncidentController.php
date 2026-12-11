@@ -2,15 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\IncidentReported;
+use App\Http\Requests\ReportIncidentRequest;
 use App\Models\Incident;
+use App\Models\Room;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class IncidentController extends Controller
 {
+    public function create(): View
+    {
+        Gate::authorize('create', Incident::class);
+
+        return view('incidents.create', ['rooms' => Room::whereNull('archived_at')->orderBy('name')->get(['id', 'name'])]);
+    }
+
+    public function store(ReportIncidentRequest $request): RedirectResponse
+    {
+        $incident = DB::transaction(function () use ($request) {
+            $actor = $request->user();
+            $incident = Incident::create($request->validated() + [
+                'reported_by' => $actor->id,
+                'assigned_to' => $actor->hasRole('mantenimiento') ? $actor->id : null,
+                'status' => 'open',
+            ]);
+            IncidentReported::dispatch($incident->id);
+
+            return $incident;
+        });
+
+        return redirect()->route('mantenimiento.incidencias.show', $incident)->with('status', 'Incidencia registrada.');
+    }
+
     private function visibleTo(Request $request): Builder
     {
         return Incident::query()->when(

@@ -20,7 +20,7 @@ class CatalogService
                 ->whereHas('reservations', fn ($query) => $query->activeAt(now())
                     ->where(fn ($group) => $group->where('players', '<', $data['min_players'])->orWhere('players', '>', $data['max_players'])))
                 ->exists()) {
-                throw ValidationException::withMessages(['max_players' => 'El aforo debe admitir los grupos que ya tienen reserva.']);
+                throw ValidationException::withMessages(['max_players' => __('office.errors.experience_capacity')]);
             }
             $experience->fill($data)->save();
 
@@ -36,10 +36,10 @@ class CatalogService
             if ($room->exists && $room->gameSessions()->where('ends_at', '>', now())
                 ->whereHas('reservations', fn ($query) => $query->activeAt(now()))
                 ->exists() && ($data['status'] !== $room->status || $data['capacity'] < $room->capacity)) {
-                throw ValidationException::withMessages(['capacity' => 'Revisa las reservas futuras antes de reducir aforo o disponibilidad.']);
+                throw ValidationException::withMessages(['capacity' => __('office.errors.room_capacity')]);
             }
             if ($room->exists && (int) $data['experience_id'] !== $room->experience_id) {
-                throw ValidationException::withMessages(['experience_id' => 'El cambio de instalación debe conservar su historial. Crea una sala o gestiona una instalación nueva.']);
+                throw ValidationException::withMessages(['experience_id' => __('office.errors.installation')]);
             }
             $new = ! $room->exists;
             $room->fill($data)->save();
@@ -58,7 +58,7 @@ class CatalogService
             Gate::forUser($actor)->authorize('delete', $current);
             if ($current->gameSessions()->where('ends_at', '>', now())
                 ->whereHas('reservations', fn ($query) => $query->activeAt(now()))->exists()) {
-                throw ValidationException::withMessages(['catalogue' => 'Revisa las reservas futuras antes de archivar este registro.']);
+                throw ValidationException::withMessages(['catalogue' => __('office.errors.archive')]);
             }
             $current->update(['archived_at' => now()] + ($current instanceof Experience ? ['is_active' => false] : ['status' => 'inactive']));
         });

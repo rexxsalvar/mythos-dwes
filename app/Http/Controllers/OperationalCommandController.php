@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MonthlyActivityPdfRequest;
 use App\Http\Requests\MonthlyActivityRequest;
+use App\Services\MonthlyActivityPdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
@@ -40,6 +43,19 @@ class OperationalCommandController extends Controller
             'Content-Type' => 'application/json; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="actividad-mensual-'.$data['month'].'.json"',
         ]);
+    }
+
+    public function monthlyPdf(MonthlyActivityPdfRequest $request, MonthlyActivityPdf $report): Response
+    {
+        $data = $report->data($request->validated());
+        $pdf = Pdf::loadView('pdf.monthly-activity', $data)->setPaper('a4', 'landscape');
+        $pdf->render();
+        $dompdf = $pdf->getDomPDF();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text($canvas->get_width() - 115, $canvas->get_height() - 22,
+            __('office.report.page').' {PAGE_NUM} / {PAGE_COUNT}', $dompdf->getFontMetrics()->getFont('DejaVu Sans'), 8);
+
+        return $pdf->download('mythos-actividad-'.$data['month'].'.pdf')->header('Cache-Control', 'private, no-store');
     }
 
     private function run(string $command, array $arguments = []): string

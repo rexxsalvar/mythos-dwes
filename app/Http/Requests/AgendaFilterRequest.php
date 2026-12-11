@@ -14,9 +14,14 @@ class AgendaFilterRequest extends FormRequest
 
     public function rules(): array
     {
+        return self::filterRules($this->filled('from'));
+    }
+
+    public static function filterRules(bool $hasStart): array
+    {
         return [
             'from' => ['nullable', 'date_format:Y-m-d'],
-            'until' => ['nullable', 'date_format:Y-m-d', Rule::when($this->filled('from'), 'after_or_equal:from')],
+            'until' => ['nullable', 'date_format:Y-m-d', Rule::when($hasStart, 'after_or_equal:from')],
             'room_id' => ['nullable', 'integer', Rule::exists('rooms', 'id')],
         ];
     }

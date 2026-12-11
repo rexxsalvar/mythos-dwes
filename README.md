@@ -2,9 +2,9 @@
 
 Aplicación de reservas y gestión para el negocio de escape rooms Mythos, en Murcia. Proyecto individual del grado de Desarrollo de Aplicaciones Web.
 
-## Estado · 16/11/2026
+## Estado · 11/12/2026
 
-Sprint 1: propuesta y planificación revisadas con las correcciones del profesor. Sprint 2: Laravel 13 con SQLite y modelo publicado de 32 tablas de negocio, más permisos, tokens e infraestructura. Sprint 3: autenticación, cinco roles, perfil validado y consultas protegidas. Sprint 4: cinco policies, siete scopes con cuatro consultas complejas, cuatro comandos y servicios reutilizables; tres comandos tienen acciones administrativas. Incluye formularios web, cancelación, precio histórico y control de concurrencia. El repositorio conserva también la interfaz y los recursos de todas las animaciones; las evidencias distinguen la verificación técnica de la entrega docente.
+El sprint 1 recoge la propuesta y las correcciones del profesor. El sprint 2 incorpora el modelo de datos en SQLite y los datos de prueba. El sprint 3 añade autenticación, cinco roles y consultas protegidas. El sprint 4 completa cinco policies, siete scopes y las operaciones de agenda y reservas con precio histórico y control de concurrencia. El sprint 5 añade automatizaciones, correos y filtros de agenda con Livewire. El sprint 6 incorpora gestión dinámica de experiencias y salas, comprobaciones de preparación, dos PDF y la primera zona bilingüe.
 
 | Entregable | Archivo |
 |---|---|
@@ -21,6 +21,8 @@ Sprint 1: propuesta y planificación revisadas con las correcciones del profesor
 | Revisión docente y preparación de la defensa | [Corrección del sprint 3](docs/sprint-3-correccion.md) |
 | Autorización, scopes, agenda y reservas | [Evidencia del sprint 4](docs/sprint-4-verificacion.md) |
 | Lista completa exigida para el sprint 4 | [Enunciado del sprint 4](docs/sprint-4-enunciado.md) |
+| Automatización, colas, correos y agenda Livewire | [Evidencia del sprint 5](docs/sprint-5-verificacion.md) |
+| CRUD Livewire, preparación, PDF e interfaz ES/EN | [Evidencia del sprint 6](docs/sprint-6-verificacion.md) |
 | Modelo completo y diagramas E-R por áreas | [Modelo de datos](docs/modelo-datos.md) |
 | Todas las columnas, claves e índices | [Diccionario](docs/diccionario-datos.md) |
 | Estructura SQLite exportada, sin datos | [Esquema SQL](docs/base-datos.sql) |
@@ -30,7 +32,7 @@ Sprint 1: propuesta y planificación revisadas con las correcciones del profesor
 
 Catálogo, reservas, sesiones, preparación de partidas, equipos, resultados e incidencias. Se utilizará Expedición Maldita como referencia real: 75 minutos y de 2 a 6 jugadores. Reglas académicas aprobadas: 15 minutos de bloqueo de pendientes, 30 minutos de preparación antes de cada sesión y cancelación de confirmadas con al menos 24 horas de antelación. Las reservas nuevas conservan su versión de condiciones.
 
-Base instalada: Laravel 13, SQLite y Pest 4, con PHP 8.4. Laravel-permission 8 aplica los cinco perfiles de acceso web. Las cinco policies y los siete scopes ya se utilizan en consultas y servicios. Cuatro de los siete comandos del inventario final están implementados; los de actividad mensual/diaria extraen datos JSON. Sanctum conserva su preparación de datos; los endpoints siguen pendientes de S6. Livewire y laravel-dompdf se incorporarán en sus sprints. La API tendrá siete recursos (User, Experience, Room, GameSession, Reservation, Rate e Incident) y cinco CRUD. Siguen previstos siete componentes Livewire, cinco pares evento-listener, cinco jobs (tres en cola), cinco correos y tres informes PDF complejos. Interfaz ES/EN y cobertura mínima del 85 % son obligatorias y están pendientes de sus sprints.
+Mythos usa Laravel 13, SQLite, Livewire 3 y Pest 4 con PHP 8.4. Las cinco policies y los siete scopes se usan en consultas y servicios. El sprint 5 completa los siete comandos, los cinco pares evento-listener, los cinco trabajos (tres en cola) y los cinco correos. El sprint 6 alcanza cuatro clases Livewire y dos PDF generados con Dompdf. La extensión de la interfaz ES/EN, la API y la cobertura mínima del 85 % siguen el calendario del aula.
 
 El enunciado de S3 exige y aplica los cinco roles: cliente, recepción, game master, mantenimiento y administrador. Los mínimos técnicos y las ampliaciones se distinguen en [requisitos](docs/requisitos.md).
 
@@ -40,6 +42,7 @@ El enunciado de S3 exige y aplica los cinco roles: cliente, recepción, game mas
 - Evidencia histórica de HU-01 conservada en S3. En S4 se amplían validación y componentes a catálogo, salas, agenda y reservas; las comprobaciones actuales se detallan en su evidencia.
 - Corrección docente de S3 recibida el 16/11: superada técnicamente y sin bloqueos del núcleo, pendiente de explicar una decisión de acceso y una validación en defensa. La valoración se refiere a las 76 pruebas y 348 comprobaciones del ZIP de S3.
 - Verificación local de S4: 137 pruebas y 646 assertions, formato PHP correcto y recursos compilados. La ficha bilingüe sigue vinculada a HU-13; el resto de funciones posteriores mantiene su calendario.
+- Verificación local de S5 con 147 pruebas y 747 comprobaciones. La prueba de confirmación ejecuta el worker de SQLite y comprueba el destinatario, el asunto y el precio del correo.
 - Impactos de datos pendientes: minutos de intervención de mantenimiento y tipos de documento diario/mantenimiento; se implementarán antes de sus funciones.
 - Repositorio público: [rexxsalvar/mythos-dwes](https://github.com/rexxsalvar/mythos-dwes), rama `main`.
 - Tablero público vinculado al repositorio: [Mythos - Proyecto DWES](https://github.com/users/rexxsalvar/projects/1).

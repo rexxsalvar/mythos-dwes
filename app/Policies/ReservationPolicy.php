@@ -55,4 +55,10 @@ class ReservationPolicy
     {
         return $this->cancel($user, $reservation);
     }
+
+    public function requestReceipt(User $user, Reservation $reservation): bool
+    {
+        return $this->view($user, $reservation) && in_array($reservation->status, ['confirmed', 'completed'], true)
+            && ($reservation->user_id === $user->id || $user->can('reservations.manage-all'));
+    }
 }

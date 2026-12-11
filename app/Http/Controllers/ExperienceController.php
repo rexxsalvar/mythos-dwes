@@ -39,34 +39,34 @@ class ExperienceController extends Controller
     {
         Gate::authorize('create', Experience::class);
 
-        return view('catalogue.manage', ['experiences' => Experience::orderBy('name')->get(), 'experience' => new Experience]);
+        return view('catalogue.manage', ['experience' => new Experience]);
     }
 
     public function edit(Experience $experience)
     {
         Gate::authorize('update', $experience);
 
-        return view('catalogue.manage', ['experiences' => Experience::orderBy('name')->get(), 'experience' => $experience]);
+        return view('catalogue.manage', ['experience' => $experience]);
     }
 
     public function store(ExperienceRequest $request, CatalogService $service)
     {
         $service->saveExperience($request->user(), $request->validated());
 
-        return redirect()->route('administration.experiences.index')->with('status', 'Experiencia creada.');
+        return redirect()->route('administration.experiences.index')->with('status', __('office.experience_created'));
     }
 
     public function update(ExperienceRequest $request, Experience $experience, CatalogService $service)
     {
         $service->saveExperience($request->user(), $request->validated(), $experience);
 
-        return redirect()->route('administration.experiences.index')->with('status', 'Experiencia guardada.');
+        return redirect()->route('administration.experiences.index')->with('status', __('office.experience_saved'));
     }
 
     public function destroy(Request $request, Experience $experience, CatalogService $service)
     {
         $service->archive($request->user(), $experience);
 
-        return redirect()->route('administration.experiences.index')->with('status', 'Experiencia archivada.');
+        return redirect()->route('administration.experiences.index')->with('status', __('office.experience_archived'));
     }
 }

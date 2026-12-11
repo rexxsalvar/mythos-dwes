@@ -17,8 +17,13 @@ class RoomRequest extends FormRequest
 
     public function rules(): array
     {
+        return self::rulesFor($this->route('room'));
+    }
+
+    public static function rulesFor(?Room $room): array
+    {
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('rooms')->ignore($this->route('room'))],
+            'name' => ['required', 'string', 'max:255', Rule::unique('rooms')->ignore($room)],
             'experience_id' => ['required', 'integer', 'exists:experiences,id'],
             'location' => ['required', 'string', 'max:255'],
             'capacity' => ['required', 'integer', 'min:1'],

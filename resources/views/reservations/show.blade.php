@@ -13,6 +13,20 @@
     @if ($reservation->needs_review)
         <p class="notice" role="status">La sesión está afectada por una incidencia o un bloqueo y necesita revisión por el personal.</p>
     @endif
+    @can('requestReceipt', $reservation)
+        @php($receiptRoutePrefix = auth()->user()->can('reservations.view-all') ? 'personal' : 'cliente')
+        @if ($receipt?->status === 'ready')
+            <p><a class="button" href="{{ route($receiptRoutePrefix.'.reservas.receipt.download', $reservation) }}">{{ __('office.receipt.download') }}</a></p>
+        @elseif ($receipt && $receipt->status !== 'failed' && ! $receiptNeedsGeneration)
+            <p role="status">{{ __('office.receipt.queued') }}</p>
+        @else
+            @if ($receipt?->status === 'failed')<p role="status">{{ __('office.receipt.failed') }}</p>@endif
+            <form method="POST" action="{{ route($receiptRoutePrefix.'.reservas.receipt', $reservation) }}" data-submit>
+                @csrf
+                <button class="button" type="submit">{{ __($receiptNeedsGeneration ? 'office.receipt.generate' : ($receipt ? 'office.receipt.retry' : 'office.receipt.request')) }}</button>
+            </form>
+        @endif
+    @endcan
     @can('confirm', $reservation)
         <form method="POST" action="{{ route('personal.reservas.confirm', $reservation) }}" data-submit>
             @csrf @method('PATCH')<button class="button" type="submit">Confirmar reserva</button>

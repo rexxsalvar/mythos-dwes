@@ -76,12 +76,14 @@ Estado S4 del 13/11: implementada y verificada. Los cambios de grupo solo se per
 
 ### HU-06 · Gestión interactiva
 
-**P1 · Sprint 5 · Depende de HU-02 a HU-05 y HU-09 para su CRUD.** Como personal, quiero gestionar la actividad sin recargas completas.
+**P1 · Sprints 5 a 7 · Depende de HU-02 a HU-05 y HU-09 para su CRUD.** Como personal, quiero gestionar la actividad sin recargas completas.
 
 - Siete clases Livewire: ExperiencesManager, RoomsManager, SessionsManager, ReservationsManager, IncidentsManager, AgendaBrowser y PreparationPanel.
 - Cinco CRUD completos en los cinco gestores; agenda filtrable y panel de preparación usados en pantallas reales.
 - Aplicar las cinco policies; siete scopes del inventario utilizados. Disponibilidad e incidencias incluyen relaciones y condiciones complejas.
 - FormRequest y componentes Blade de T-08 reutilizados; no contar componentes Blade como clases Livewire.
+
+Estado S5. AgendaBrowser permite filtrar y paginar en la agenda. Los otros seis componentes se distribuyen entre S6 y S7.
 
 ### HU-07 · Equipos
 
@@ -98,7 +100,9 @@ Estado S4 del 13/11: implementada y verificada. Los cambios de grupo solo se per
 - Llegada y lista de preparación y comprobaciones obligatorias. GameSessionPolicy ya limita consultas en S3; en esta historia se amplía a las acciones de la partida asignada o administración.
 - Pistas N:N con momento y penalización; resultado final único con tiempo y éxito.
 - PreparationPanel permite registrar preparación y resultado; no iniciar una partida con incidencia crítica.
-- La finalización registrada permite emitir GameSessionCompleted en S7, sin crear resultados automáticamente desde un comando.
+- Al registrar la finalización se emite `GameSessionCompleted`. El comando recupera resultados ya guardados que tengan una reserva completada.
+
+Estado S5. El detalle de sesión permite registrar un resultado autorizado. El panel de preparación y las pistas siguen pendientes.
 
 ### HU-09 · Incidencias y mantenimiento
 
@@ -108,6 +112,8 @@ Estado S4 del 13/11: implementada y verificada. Los cambios de grupo solo se per
 - Incorporar duration_minutes nullable mediante nueva migración, sin inventar tiempos de registros anteriores; base para el informe de mantenimiento.
 - IncidentPolicy limita acceso y cambios; scopes requiringAttention y performedBetween usados por consultas e informe.
 - Incidencia crítica bloquea reservas e inicio; confirmadas afectadas marcadas para revisión; resolver una no elimina otros bloqueos.
+
+Estado S5. El alta de incidencias activa el aviso interno y la revisión de reservas afectadas. La gestión de actuaciones y el resto del CRUD quedan pendientes.
 
 ### HU-10 · API para clientes externos
 
@@ -121,13 +127,15 @@ Estado S4 del 13/11: implementada y verificada. Los cambios de grupo solo se per
 
 ### HU-11 · Avisos y trabajo en segundo plano
 
-**P1 · Sprint 7 · Depende de HU-04, HU-05, HU-08 y HU-09.** Como cliente o personal, quiero recibir los avisos del flujo de reservas y partidas.
+**P1 · Sprint 5 · Depende de HU-04, HU-05 y de los disparadores de HU-08 y HU-09.** Como cliente o personal, quiero recibir los avisos del flujo de reservas y partidas.
 
 - Cinco pares evento-listener: ReservationConfirmed/QueueReservationConfirmation; ReservationCancelled/QueueReservationCancellation; IncidentReported/HandleIncidentImpact; GameSessionCompleted/QueueSessionResult; DocumentRequested/QueueDocumentGeneration.
 - Cinco jobs: SendCustomerEmail, SendIncidentAlert y GenerateDocument en cola; ExpirePendingReservations y ReviewAffectedReservations síncronos.
 - Cinco correos: confirmación, recordatorio, cancelación, incidencia interna y resultado. El último no depende del diploma opcional.
 - Eventos después del commit, registro de envíos y claves para evitar duplicados; comprobar errores y reintentos. Sin recordatorios de canceladas/vencidas.
-- Infraestructura de documentos preparada en S7; tres plantillas complejas y justificante se completan en S8.
+- La solicitud de justificante prepara sus datos en cola desde S5. La emisión PDF empieza en S6 según el calendario del aula.
+
+Estado S5. Flujos y pruebas recogidos en la [verificación de automatizaciones](sprint-5-verificacion.md).
 
 ### HU-12 · Documentos e informes
 
@@ -175,7 +183,7 @@ Estado S4 del 13/11: implementada y verificada. Los cambios de grupo solo se per
 |---|---|---|---|
 | T-07 | P1 / 2 | Modelo de datos | E-R justificado, claves/índices, al menos siete modelos preparados, relaciones y pivote desde código, factories, seeders, pruebas iniciales y reconstrucción. Evidencia del 18/10 conservada; impactos de la corrección de S1 anotados, no presentados como corrección docente de S2. |
 | T-08 | P1 / 3-4 | Validación y componentes | Base de S3 ampliada y verificada en S4 para experiencias, salas, sesiones y reservas. FormRequest en los formularios nuevos de más de dos campos y componentes reutilizados. |
-| T-09 | P1 / 4 y 7-8 | Siete comandos Artisan | S4 implementa reservations:expire, incidents:review-reservations, reports:monthly y reports:daily; tres invocados desde administración y con pruebas. Mensual/diario extraen JSON. S7 completa reservations:remind, reports:maintenance y sessions:send-results y conecta automatizaciones; las plantillas PDF se completan en S8. La tarea global continúa abierta. |
+| T-09 | P1 / 4 y 5 | Siete comandos Artisan | S4 aporta los cuatro primeros y tres invocaciones autorizadas desde administración. S5 completa reservations:remind, reports:maintenance y sessions:send-results. Los informes de este tramo se consultan en JSON. |
 | T-10 | P1 / 9 | Pest y cobertura obligatoria | Informe de al menos 85 % del código de aplicación. Comprobar policies, aforo, caducidad, concurrencia, preparación, precio/grupo históricos, cinco correos/colas, tres informes y ES/EN. No presentar un recuento de pruebas como porcentaje medido. |
 | T-11 | P1 / 10 | Cierre técnico | Contrato API final y revisión del inventario corregido completo; README centrado en el proyecto y enlaces; versión candidata, historial conservado y mínimos antes que extras. |
 | T-12 | P1 / Final | Demo y entrega | Integración, recorridos de permisos/reserva/informes/idiomas, guion de defensa y enlaces; entrega oficial 12/02/2027. Comprobar nombre Mythos en el registro docente. |
